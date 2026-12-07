@@ -6,8 +6,8 @@ import { breadcrumbJsonLd, itemListJsonLd } from '../../lib/jsonld';
 import { Actions, IconArrow, JsonLd, PhotoTop, pickPhoto } from '../../components/Common';
 import { BRAND, BLOG, shareMeta } from '../../lib/site';
 
-const TITLE = `설비 궁금증 블로그 | ${BRAND}`;
-const DESC = `건식난방 장단점, 보일러를 틀어도 방이 안 따뜻한 이유, 온수기 용량 고르기, 누수 찾는 법처럼 ${BRAND}가 상담 때 자주 받는 질문을 정리합니다.`;
+const TITLE = process.env.WEBBLOG ? '이천·오산·안성·여주·진천 보일러교체·온수기설치·난방 | 만능설비박사' : `설비 궁금증 블로그 | ${BRAND}`;
+const DESC = process.env.WEBBLOG ? '이천·오산·안성·여주·진천·음성·천안·용인·평택·아산 보일러교체·온수기설치·난방배관청소·전기온수기 전체 글. 고르는 기준과 순서, 만능설비박사' : `건식난방 장단점, 보일러를 틀어도 방이 안 따뜻한 이유, 온수기 용량 고르기, 누수 찾는 법처럼 ${BRAND}가 상담 때 자주 받는 질문을 정리합니다.`;
 export const metadata: Metadata = {
   title: TITLE,
   description: DESC,

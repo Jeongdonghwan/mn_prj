@@ -13,7 +13,7 @@ export const dynamicParams = false;
 
 export function generateStaticParams() {
   const xs = getQnas();
-  return xs.length ? xs.map((x) => ({ slug: x.slug })) : [{ slug: '_none' }];
+  return xs.length ? xs.slice(0, process.env.WEBBLOG ? 1 : undefined).map((x) => ({ slug: x.slug })) : [{ slug: '_none' }]; // WEBBLOG=1 빌드는 1쪽만(webblog_out.py 가 지움)
 }
 
 export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
@@ -61,6 +61,7 @@ export default function QnaPage({ params }: { params: { slug: string } }) {
               <h2>{s.h}</h2>
               {s.blocks.map((b, j) => {
                 if (typeof b === 'string') return <p key={j}><Inline text={b} /></p>;
+                if (!('items' in b)) return null; // 표·사진은 블로그 글에서만
                 const Tag = b.ol ? 'ol' : 'ul';
                 return <Tag key={j}>{b.items.map((t, k) => <li key={k}><Inline text={t} /></li>)}</Tag>;
               })}

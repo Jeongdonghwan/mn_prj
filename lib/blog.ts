@@ -4,15 +4,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-// 블록은 본문 순서 그대로: 문자열 = 문단, { ol, items } = 목록('- ' 또는 '1. ')
-export type Block = string | { ol: boolean; items: string[] };
+// 블록은 본문 순서 그대로: 문자열 = 문단, { ol, items } = 목록('- ' 또는 '1. '), { rows } = 표('| a | b |', 첫 줄 = 머리행, '|---|' 줄은 건너뜀),
+// { img, alt } = 사진 한 줄('![alt](/img/w###.webp)' — 업체 시공 사진만, content/webblog/_example.md)
+export type Block = string | { ol: boolean; items: string[] } | { rows: string[][] } | { img: string; alt: string };
 export interface Section { h: string; blocks: Block[] }
 export interface Post {
   slug: string; title: string; description: string; keyword: string; pattern?: string; industry?: string;
   publishedAt: string; sections: Section[];
 }
 
-const DIR = path.join(process.cwd(), 'content', 'blog');
+const DIR = path.join(process.cwd(), 'content', process.env.WEBBLOG ? 'webblog' : 'blog'); // WEBBLOG=1: 서브도메인 블로그(scripts/deploy_blog.sh)
 
 export function parse(raw: string) {
   const m = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/);
@@ -33,11 +34,20 @@ export function toSections(body: string): Section[] {
     const h = line.match(/^##\s+(.*)$/);
     if (h) { if (cur) out.push(cur); cur = { h: h[1].trim(), blocks: [] }; continue; }
     if (!cur) continue;
+    const img = line.match(/^!\[([^\]]*)\]\((\/[^)\s]+)\)\s*$/);
+    if (img) { cur.blocks.push({ img: img[2], alt: img[1].trim() }); continue; }
+    if (/^\s*\|/.test(line)) {
+      if (/^\s*\|[\s:|-]+\|\s*$/.test(line)) continue; // 머리행 아래 구분 줄
+      const cells = line.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+      const last = cur.blocks[cur.blocks.length - 1];
+      if (typeof last === 'object' && 'rows' in last) last.rows.push(cells); else cur.blocks.push({ rows: [cells] });
+      continue;
+    }
     const li = line.match(/^(?:([-*])|\d+\.)\s+(.*)$/);
     if (li) {
       const ol = !li[1];
       const last = cur.blocks[cur.blocks.length - 1];
-      if (typeof last === 'object' && last.ol === ol) last.items.push(li[2].trim());
+      if (typeof last === 'object' && 'ol' in last && last.ol === ol) last.items.push(li[2].trim());
       else cur.blocks.push({ ol, items: [li[2].trim()] });
     } else if (line.trim()) cur.blocks.push(line.trim());
   }

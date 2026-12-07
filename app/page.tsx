@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CASES, CITIES, OPEN_PAGES, openCities, cityPath, pagePath, pageEncodedPath, inSitemap } from '../lib/data';
 import { SVC, SVC_ORDER, TOOLS } from '../lib/compose';
-import { getPosts, postPath } from '../lib/blog';
+import { getPosts, postPath, postEncodedPath } from '../lib/blog';
 import { getQnas, qnaPath } from '../lib/qna';
 import { BRAND, CONTACT, BLOG, SHOP, INSTAGRAM, shareMeta, tel } from '../lib/site';
 import { faqJsonLd, itemListJsonLd, businessJsonLd } from '../lib/jsonld';
@@ -10,7 +10,15 @@ import { Actions, CaseImg, HeroCta, ToolImg, IconArrow, IconDoc, IconFaucet, Ico
 
 const HOME_TITLE = `${BRAND} | 건식난방·전기온수기·누수탐지·집수리`;
 const HOME_DESC = '안성·평택·천안·아산·진천·음성 건식 온수난방, 중대형 전기온수기, 분배기·보일러, 누수탐지, 집수리. 직접 시공.';
-export const metadata: Metadata = {
+// WEBBLOG=1(서브도메인 블로그) 빌드면 블로그 홈 메타(사용자 확정 문구 2026-12-08), 아니면 본 사이트 메타 그대로
+const BLOG_HOME_TITLE = '천안·용인·평택·아산 전기온수기·보일러교체·보일러설비 | 만능설비박사';
+const BLOG_HOME_DESC = '천안·용인·평택·아산·이천·오산·안성·여주·진천·음성 전기온수기·보일러교체·보일러설비·보일러수리·난방배관청소·온수기설치·난방공사. 만능설비박사';
+export const metadata: Metadata = process.env.WEBBLOG ? {
+  title: BLOG_HOME_TITLE,
+  description: BLOG_HOME_DESC,
+  alternates: { canonical: '/', types: { 'application/rss+xml': '/rss.xml' } },
+  ...shareMeta('blog-home', `${BRAND} 블로그 보일러·온수기·난방`, { title: BLOG_HOME_TITLE, description: BLOG_HOME_DESC, url: '/' }),
+} : {
   title: HOME_TITLE,
   description: HOME_DESC,
   alternates: { canonical: '/', types: { 'application/rss+xml': '/rss.xml' } },
@@ -41,7 +49,43 @@ const PRINCIPLES = [
   { t: '작업 후 다시 확인', d: '물을 돌리고 보일러를 켜서 새는 곳과 온도를 다시 확인합니다.', id: 'w148' },
 ];
 
+// WEBBLOG=1 빌드: 메인 첫 화면 + 바로 아래 최신 글. webblog_out.py 가 data-webblog-home 이 있는 index.html 만 남긴다
+function BlogHome() {
+  const posts = getPosts();
+  return (
+    <main data-webblog-home>
+      <JsonLd data={[businessJsonLd(), itemListJsonLd(posts.slice(0, 20).map((p) => ({ name: p.title, path: postEncodedPath(p) })))]} />
+      <PhotoTop photo="w003" className="hero hero-home">
+        <div className="hero-text">
+          <h1><span><i>{BRAND} 블로그,</i></span><span><i>보일러·온수기·난방 글</i></span></h1>
+          <p className="hero-lead">안성에서 보일러교체·보일러수리, 전기온수기 설치, 난방배관청소와 분배기 교체를 직접 시공합니다. 천안·용인·평택·아산 현장에서 자주 받는 질문을 한 편에 하나씩 답합니다.</p>
+          <HeroCta />
+          <CaseImg id="w003" className="hero-ph" lazy={false} />
+        </div>
+      </PhotoTop>
+      <div className="wrap content">
+        <section className="sec">
+          <SectionHead title="최신 블로그" sub={`${posts.length}편 · 새 글이 위에 옵니다.`} />
+          <ol className="post-list">
+            {posts.slice(0, 20).map((p) => (
+              <li key={p.slug} data-reveal>
+                <Link href={postPath(p)}>
+                  <span className="meta">{p.publishedAt.replace(/-/g, '.')}</span>
+                  <h3>{p.title}</h3>
+                  <p>{p.description}</p>
+                </Link>
+              </li>
+            ))}
+          </ol>
+          <p data-reveal><Link href="/blog/" className="more">전체 글 보기 <IconArrow /></Link></p>
+        </section>
+      </div>
+    </main>
+  );
+}
+
 export default function Home() {
+  if (process.env.WEBBLOG) return <BlogHome />;
   const cities = openCities();
   const posts = getPosts().slice(0, 5);
   const qnas = getQnas().slice(0, 6);

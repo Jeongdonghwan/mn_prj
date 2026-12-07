@@ -517,3 +517,11 @@ p.center { margin: 32px 0 0; }
 .ray-faq .faq { margin: 0; }
 .ray-rel { margin: 88px 0 80px; }
 @media (max-width: 760px) { .ray { padding: 48px 16px 8px; } .ray-faq, .ray-rel { margin-top: 64px; } .ray-shots { grid-template-columns: 1fr; } }
+
+/* 블로그 글 본문 표·사진 (content/webblog 의 '| a | b |' · '![alt](/img/w###.webp)') */
+.post-table { overflow-x: auto; margin: 0 0 22px; }
+.post-table table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.post-table th, .post-table td { border-bottom: 1px solid #d5e2e6; padding: 10px 12px; text-align: left; vertical-align: top; }
+.post-table th { background: var(--mist); color: var(--navy); font-weight: 700; white-space: nowrap; }
+.post-fig { margin: 0 0 22px; }
+.post-fig img { display: block; width: 100%; max-width: 720px; height: auto; border-radius: var(--r); }

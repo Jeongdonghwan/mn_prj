@@ -10,7 +10,7 @@ import { Actions, CaseImg, IconArrow, JsonLd, PhotoTop, SectionHead, casesByTag,
 import { BRAND, shareMeta } from '../../../lib/site';
 
 export const dynamicParams = false;
-export function generateStaticParams() { return SVC_ORDER.map((svc) => ({ svc })); }
+export function generateStaticParams() { return SVC_ORDER.slice(0, process.env.WEBBLOG ? 1 : undefined).map((svc) => ({ svc })); } // WEBBLOG=1 빌드는 1쪽만
 
 const key = (s: string) => { try { return decodeURIComponent(s); } catch { return s; } };
 

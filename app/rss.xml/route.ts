@@ -14,8 +14,9 @@ const item = (title: string, link: string, desc: string, date?: string) =>
 export function GET() {
   const date = new Date().toUTCString();
   const posts = getPosts().map((p) => item(p.title, `${SITE_URL}${postEncodedPath(p)}`, p.description, p.publishedAt));
-  const qnas = getQnas().map((x) => item(x.title, `${SITE_URL}${qnaEncodedPath(x)}`, x.description, x.date));
-  const items = OPEN_PAGES.filter(inSitemap).map((p) => {
+  const qnas = process.env.WEBBLOG ? [] : getQnas().map((x) => item(x.title, `${SITE_URL}${qnaEncodedPath(x)}`, x.description, x.date));
+  // WEBBLOG=1: 블로그 글만(Q&A·키워드 페이지 compose 생략)
+  const items = (process.env.WEBBLOG ? [] : OPEN_PAGES.filter(inSitemap)).map((p) => {
     const c = compose(p);
     return item(c.title, `${SITE_URL}${pageEncodedPath(p)}`, c.description);
   });

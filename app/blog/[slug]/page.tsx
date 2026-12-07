@@ -6,6 +6,7 @@ import { getPosts, getPost, postPath, postEncodedPath, ogKey } from '../../../li
 import { breadcrumbJsonLd } from '../../../lib/jsonld';
 import { Actions, IconArrow, JsonLd, PhotoTop, pickPhoto } from '../../../components/Common';
 import { BRAND, SITE_URL, shareMeta } from '../../../lib/site';
+import { CASES } from '../../../lib/data';
 
 export const dynamicParams = false;
 
@@ -21,7 +22,7 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   const url = postEncodedPath(p);
   const share = shareMeta(ogKey(p), `${p.title} - ${BRAND}`, { title: p.title, description: p.description, url });
   return {
-    title: `${p.title} | ${BRAND}`,
+    title: process.env.WEBBLOG && `${p.title} | ${BRAND}`.length > 40 ? p.title : `${p.title} | ${BRAND}`, // 서브도메인 블로그는 title 전체 40자
     description: p.description,
     alternates: { canonical: url },
     ...share,
@@ -73,6 +74,16 @@ export default function BlogPost({ params }: { params: { slug: string } }) {
               <h2>{s.h}</h2>
               {s.blocks.map((b, j) => {
                 if (typeof b === 'string') return <p key={j} className={i === 0 && j === 0 ? 'first' : ''}><Inline text={b} /></p>;
+                if ('img' in b) { // 업체 시공 사진(public/img/w###.webp) — 크기는 data/cases.json
+                  const k = CASES.find((c) => b.img === `/img/${c.id}.webp`);
+                  return <figure key={j} className="post-fig"><img src={b.img} alt={b.alt} width={k?.w} height={k?.h} loading="lazy" /></figure>;
+                }
+                if ('rows' in b) return (
+                  <div key={j} className="post-table"><table>
+                    <thead><tr>{b.rows[0].map((c, k) => <th key={k}><Inline text={c} /></th>)}</tr></thead>
+                    <tbody>{b.rows.slice(1).map((r, k) => <tr key={k}>{r.map((c, m) => <td key={m}><Inline text={c} /></td>)}</tr>)}</tbody>
+                  </table></div>
+                );
                 const Tag = b.ol ? 'ol' : 'ul';
                 return <Tag key={j}>{b.items.map((t, k) => <li key={k}><Inline text={t} /></li>)}</Tag>;
               })}

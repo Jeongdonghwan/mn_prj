@@ -1,6 +1,7 @@
 """페이지별 og 이미지(1200x630 JPEG) → public/og/<key>.jpg  (home, area, cases, blog, area-<시구>, <키워드 슬러그>, blog-<글 슬러그>)
    python -I scripts/make_og.py           # 없는 것만 생성
    python -I scripts/make_og.py --force   # 전부 다시
+   WEBBLOG=1 python -I scripts/make_og.py # 서브도메인 블로그: blog-home·blog + content/webblog 글(blog-<slug>)만, 매번 다시 (deploy_blog.sh)
 배경 = 만능설비박사 블로그 시공 사진(public/img/w*.jpg, 'top' 태그) 어둡게, 글자 = 굵은 한글 키워드.
 키워드 페이지는 열린 묶음(OPEN_WAVE, 없으면 data/drip.json 으로 오늘 묶음 계산)까지만 만든다 — 4만 쪽을 한 번에 만들지 않게.
 Q&A(content/qna)·블로그는 공개일이 지난 것만.
@@ -84,6 +85,11 @@ def blog_posts(folder='blog', key='title'):  # content/<folder>/*.md ('_' 시작
 def main():
     force = '--force' in sys.argv
     OUT.mkdir(parents=True, exist_ok=True)
+    if os.environ.get('WEBBLOG'):  # 본 사이트 og 와 이름이 겹쳐도 블로그 글 제목으로 다시 그린다
+        jobs = [('blog-home', f'{BRAND} 블로그', '보일러 · 온수기 · 난방')] + [('blog', '설비 궁금증 블로그', '고장 원인 · 예방 · 업체 부르기 전 확인')] * (not (OUT / 'blog.jpg').exists()) +                [(f'blog-{s}', t, '보일러 · 온수기 · 난방 블로그') for s, t in blog_posts('webblog')]  # blog.jpg(목록)는 본 사이트와 같은 카드
+        bases = [base(p) for p in sorted((ROOT / 'public' / 'img').glob('w*.jpg'))]
+        for key, title, sub in jobs: render(bases, key, title, sub)
+        print('생성', len(jobs)); return
     pages = json.loads((ROOT / 'data' / 'site-pages.json').read_text(encoding='utf-8'))['pages']
     cities = json.loads((ROOT / 'data' / 'places.json').read_text(encoding='utf-8'))['cityOrder']
     wave = int(os.environ.get('OPEN_WAVE') or 0)
