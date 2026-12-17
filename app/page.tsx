@@ -7,6 +7,7 @@ import { getQnas, qnaPath } from '../lib/qna';
 import { BRAND, CONTACT, BLOG, SHOP, INSTAGRAM, shareMeta, tel } from '../lib/site';
 import { faqJsonLd, itemListJsonLd, businessJsonLd } from '../lib/jsonld';
 import { Actions, CaseImg, HeroCta, ToolImg, IconArrow, IconDoc, IconFaucet, IconPhone, JsonLd, PhotoTop, SectionHead, casesByTag, pickPhoto } from '../components/Common';
+import HomeMoreLinks from '../components/HomeMoreLinks';
 
 const HOME_TITLE = `${BRAND} | 건식난방·전기온수기·누수탐지·집수리`;
 const HOME_DESC = '안성·평택·천안·아산·진천·음성 건식 온수난방, 중대형 전기온수기, 분배기·보일러, 누수탐지, 집수리. 직접 시공.';
@@ -268,6 +269,8 @@ export default function Home() {
           </ul>
         </section>
       </div>
+
+      <HomeMoreLinks />
 
       <section className="closing">
         <div className="wrap" data-reveal>
