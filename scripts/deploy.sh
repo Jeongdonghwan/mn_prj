@@ -27,6 +27,7 @@ for f in (out / 'og').glob('*.jpg'):
         f.unlink(); n += 1
 print('og 정리: 지운 파일', n)
 PY
+python -I scripts/slim.py out        # Next 스크립트·중복 데이터·쪽별 txt 걷어내기(서버 용량, 2026-12-21 — 크레인과 같은 방식), 화면 효과는 /m.js 하나로
 python -I scripts/rss_posts.py out   # RSS = 블로그 글 최신 50편·본문 전체 (네이버 RSS 가이드, 2026-12-03)
 REMOTE=$(git remote get-url origin)
 # 바뀐 파일만 올린다 — deploy 브랜치 기록을 .deploy.git 에 남겨 두고 그 위에 커밋 (매번 새로 만들어 강제 푸시하면
