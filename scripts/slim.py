@@ -8,6 +8,7 @@
 M_JS 는 그 파일을 그대로 옮긴 것 — Motion.tsx 를 고치면 여기도 같이 고친다. 클라이언트 컴포넌트를 새로 만들면 이 방식은 못 쓴다.
 """
 import glob, os, re, shutil, sys
+from concurrent.futures import ThreadPoolExecutor
 
 for _s in (sys.stdout, sys.stderr):
     try: _s.reconfigure(encoding='utf-8')
@@ -37,11 +38,12 @@ def slim(html):
 
 def main(out):
     files = glob.glob(os.path.join(out, '**', '*.html'), recursive=True)
-    before = after = 0
-    for f in files:
+    def one(f):
         b = open(f, 'rb').read(); s = slim(b.decode('utf-8')).encode('utf-8')
-        before += len(b); after += len(s)
         if s != b: open(f, 'wb').write(s)
+        return len(b), len(s)
+    with ThreadPoolExecutor(16) as ex: sizes = list(ex.map(one, files))   # 파일 여닫기가 느려(3.7만 쪽 2시간 반, 2026-12-22 실측) 16갈래로 — 처리 자체는 쪽당 1ms
+    before, after = sum(x for x, _ in sizes), sum(y for _, y in sizes)
     open(os.path.join(out, 'm.js'), 'w', encoding='utf-8', newline='\n').write(M_JS)
     txt = [f for f in glob.glob(os.path.join(out, '**', '*.txt'), recursive=True) if os.path.basename(f) not in ('robots.txt', 'llms.txt')]
     for f in txt: os.remove(f)                                                   # Next 화면 전환용 데이터 — 쓰는 스크립트가 없어졌다
