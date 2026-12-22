@@ -33,7 +33,7 @@ export default function Motion() {
         if (el.dataset.count) countUp(el);
         io.unobserve(el);
       }
-    }, { rootMargin: '0px 0px -10% 0px', threshold: 0.12 });
+    }, { rootMargin: '0px 0px -10% 0px', threshold: 0 });
     els.forEach((el) => (reduce ? (el.classList.add('in'), el.dataset.count && countUp(el)) : io.observe(el)));
 
     const onScroll = () => root.classList.toggle('scrolled', window.scrollY > 40);
