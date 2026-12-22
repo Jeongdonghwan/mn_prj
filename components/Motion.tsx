@@ -34,7 +34,7 @@ export default function Motion() {
         io.unobserve(el);
       }
     }, { rootMargin: '0px 0px -10% 0px', threshold: 0 });
-    els.forEach((el) => (reduce ? (el.classList.add('in'), el.dataset.count && countUp(el)) : io.observe(el)));
+    els.forEach((el) => (reduce ? (el.classList.add('in'), el.dataset.count && countUp(el)) : el.offsetHeight > innerHeight ? el.classList.add('in') : io.observe(el)));   // 화면보다 긴 묶음(지역 페이지 동 목록)은 바로 보인다 — 스크롤 감지에 맡기면 안 나타날 수 있다(2026-12-22)
 
     const onScroll = () => root.classList.toggle('scrolled', window.scrollY > 40);
     onScroll();
